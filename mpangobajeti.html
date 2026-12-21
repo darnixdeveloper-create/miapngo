@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MpangoBajeti — Mipango, Mapato na Bajeti Yako</title>
+    <!-- Tailwind CSS with class-based dark mode -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        navy: { 950: '#0a0f1c', 900: '#0f172a', 800: '#1e293b', 700: '#334155' }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+        .tab-active-desktop {
+            background-color: rgba(99, 102, 241, 0.16);
+            color: #818cf8;
+            border-right: 3px solid #6366f1;
+        }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-navy-950 text-slate-800 dark:text-slate-100 antialiased overflow-x-hidden transition-colors duration-200">
+
+    <div class="min-h-screen flex flex-col md:flex-row">
+        <!-- Desktop Sidebar -->
+        <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-navy-900 text-slate-300 z-30 shadow-xl border-r border-slate-800/80">
+            <div class="flex items-center justify-between px-5 py-6 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/30">
+                        <i data-lucide="wallet" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-extrabold text-white tracking-tight leading-none">MpangoBajeti</h1>
+                        <p class="text-[11px] text-slate-400 mt-1">Simamia Malengo & Pesa</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="flex-1 px-3 py-5 space-y-1 overflow-y-auto" id="desktopNav">
+                <button data-tab="home" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition hover:bg-slate-800 hover:text-white">
+                    <i data-lucide="home" class="w-4 h-4"></i> Nyumbani
+                </button>
+                <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition hover:bg-slate-800 hover:text-white">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Muhtasari (Dashboard)
+                </button>
+                <button data-tab="plans" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition hover:bg-slate-800 hover:text-white">
+                    <i data-lucide="target" class="w-4 h-4"></i> Mipango na Malengo
+                </button>
+                <button data-tab="transactions" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition hover:bg-slate-800 hover:text-white">
+                    <i data-lucide="arrow-left-right" class="w-4 h-4"></i> Mapato & Matumizi
+                </button>
+                <button data-tab="calendar" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition hover:bg-slate-800 hover:text-white">
+                    <i data-lucide="calendar-days" class="w-4 h-4"></i> Kalenda & Ratiba
+                </button>
+                <button data-tab="savings" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition hover:bg-slate-800 hover:text-white">
+                    <i data-lucide="piggy-bank" class="w-4 h-4"></i> Akiba / Mifuko
+                </button>
+                <button data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition hover:bg-slate-800 hover:text-white">
+                    <i data-lucide="sticky-note" class="w-4 h-4"></i> Kumbukumbu & Mipangilio
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-slate-800 space-y-3">
+                <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-200 text-xs font-semibold transition">
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="moon" class="w-4 h-4 dark:hidden text-indigo-400"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:inline text-amber-400"></i>
+                        <span id="sidebarThemeLabel">Hali ya Giza</span>
+                    </span>
+                    <span class="w-8 h-4 rounded-full bg-slate-700 dark:bg-indigo-600 relative transition">
+                        <span class="w-3 h-3 rounded-full bg-white absolute top-0.5 left-0.5 dark:left-4 transition-all"></span>
+                    </span>
+                </button>
+
+                <div class="bg-slate-800/70 rounded-xl p-3 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-indigo-500/20 text-indigo-300 flex items-center justify-center font-bold text-sm shrink-0" id="sidebarAvatar">JM</div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold text-white truncate" id="sidebarUserName">Juma Mwamba</p>
+                        <p class="text-[11px] text-emerald-400 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Offline Tayari
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 md:pl-64 flex flex-col min-h-screen pb-20 md:pb-8">
+            <!-- Top Header -->
+            <header class="sticky top-0 z-20 bg-white/90 dark:bg-navy-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3 transition-colors">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="md:hidden w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shrink-0">
+                        <i data-lucide="wallet" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h2 id="pageTitle" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white truncate">Nyumbani</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block truncate" id="headerDateLabel">Alhamisi, 17 Desemba 2026</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="toggleTheme()" class="md:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" title="Badili mwonekano">
+                        <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:inline text-amber-400"></i>
+                    </button>
+                    <button onclick="openIncomeModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Mapato
+                    </button>
+                    <button onclick="openExpenseModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Gharama
+                    </button>
+                    <button onclick="openPlanModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Mpango
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dynamic Views Container -->
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+
+                <!-- 1. HOME PAGE (NYUMBANI) -->
+                <section id="view-home" class="view-section space-y-6 fade-in">
+                    <!-- Hero Card -->
+                    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 text-white p-6 sm:p-8 shadow-xl">
+                        <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+                        <div class="absolute -left-10 -bottom-16 w-48 h-48 rounded-full bg-emerald-400/20 blur-2xl pointer-events-none"></div>
+                        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                            <div class="max-w-xl">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold text-indigo-100 mb-3">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span id="homeDateBadge">Alhamisi, 17 Desemba 2026</span>
+                                </span>
+                                <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                                    Habari, <span id="homeUserName">Juma</span>!
+                                </h1>
+                                <p class="text-sm sm:text-base text-indigo-100/90 mt-2 leading-relaxed">
+                                    Panga malengo yako, dhibiti bajeti na mapato yako kwa urahisi, na ufikie uhuru wa kifedha hatua kwa hatua.
+                                </p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 min-w-[240px]">
+                                <p class="text-xs font-medium text-indigo-100 uppercase tracking-wider">Salio Halisi la Sasa</p>
+                                <p class="text-2xl sm:text-3xl font-extrabold mt-1" id="homeNetBalance">TZS 0</p>
+                                <div class="mt-3 pt-3 border-t border-white/15 flex justify-between text-xs text-indigo-100">
+                                    <span>Mapato: <strong id="homeTotalIncome">TZS 0</strong></span>
+                                    <span>Matumizi: <strong id="homeTotalSpent">TZS 0</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions Grid -->
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Vitendo vya Haraka</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                            <button onclick="openPlanModal()" class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 shadow-sm transition text-left group">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-2.5 group-hover:scale-105 transition">
+                                    <i data-lucide="target" class="w-5 h-5"></i>
+                                </div>
+                                <p class="font-bold text-sm text-slate-900 dark:text-white">+ Mpango Mpya</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Unda lengo jipya</p>
+                            </button>
+
+                            <button onclick="openExpenseModal()" class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-500 shadow-sm transition text-left group">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-2.5 group-hover:scale-105 transition">
+                                    <i data-lucide="receipt" class="w-5 h-5"></i>
+                                </div>
+                                <p class="font-bold text-sm text-slate-900 dark:text-white">+ Ingiza Gharama</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Rekodi matumizi</p>
+                            </button>
+
+                            <button onclick="openIncomeModal()" class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 shadow-sm transition text-left group">
+                                <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-2.5 group-hover:scale-105 transition">
+                                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                                </div>
+                                <p class="font-bold text-sm text-slate-900 dark:text-white">+ Weka Mapato</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Mshahara, biashara</p>
+                            </button>
+
+                            <button onclick="openSavingModal()" class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 shadow-sm transition text-left group">
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-2.5 group-hover:scale-105 transition">
+                                    <i data-lucide="piggy-bank" class="w-5 h-5"></i>
+                                </div>
+                                <p class="font-bold text-sm text-slate-900 dark:text-white">+ Weka Akiba</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Mfuko mpya</p>
+                            </button>
+
+                            <button onclick="switchTab('dashboard')" class="col-span-2 sm:col-span-1 p-4 rounded-2xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-700 text-white shadow-sm transition text-left group">
+                                <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center mb-2.5 group-hover:scale-105 transition">
+                                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                                </div>
+                                <p class="font-bold text-sm">Dashboard</p>
+                                <p class="text-[11px] text-slate-300 dark:text-indigo-100 mt-0.5">Ona grafu & ripoti</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Smart Alerts / Reminders Banner -->
+                    <div id="homeAlertsContainer" class="space-y-2"></div>
+
+                    <!-- Priority Plans & Quick Overview -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-white dark:bg-navy-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="font-bold text-slate-900 dark:text-white">Mipango ya Kipaumbele</h3>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Mipango inayoendelea na inayokaribia tarehe ya mwisho</p>
+                                </div>
+                                <button onclick="switchTab('plans')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Ona Yote &rarr;</button>
+                            </div>
+                            <div id="homePriorityPlans" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                        </div>
+
+                        <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-bold text-slate-900 dark:text-white">Akiba na Malengo</h3>
+                                    <button onclick="switchTab('savings')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">Ona Yote</button>
+                                </div>
+                                <div id="homeSavingsPreview" class="space-y-4"></div>
+                            </div>
+                            <button onclick="switchTab('calendar')" class="mt-5 w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-2">
+                                <i data-lucide="calendar-days" class="w-4 h-4"></i> Fungua Kalenda ya Mipango
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. DASHBOARD VIEW -->
+                <section id="view-dashboard" class="view-section hidden space-y-6 fade-in">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-start justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Jumla ya Mapato</p>
+                                <h3 class="text-xl sm:text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-2" id="kpiTotalIncome">TZS 0</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" id="kpiIncomeCount">Vyanzo 0 vya mapato</p>
+                            </div>
+                            <div class="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                                <i data-lucide="trending-up" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-start justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Bajeti Iliyotengwa</p>
+                                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-2" id="kpiTotalBudget">TZS 0</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" id="kpiTotalPlansSub">Kwa mipango 0</p>
+                            </div>
+                            <div class="w-11 h-11 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                                <i data-lucide="briefcase" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-start justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Kiasi Kilichotumika</p>
+                                <h3 class="text-xl sm:text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-2" id="kpiTotalSpent">TZS 0</h3>
+                                <p class="text-xs mt-1 font-medium" id="kpiSpentPercent">0% ya bajeti</p>
+                            </div>
+                            <div class="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                                <i data-lucide="trending-down" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-start justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Salio Halisi</p>
+                                <h3 class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-2" id="kpiNetBalance">TZS 0</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" id="kpiNetSub">Mapato - Matumizi</p>
+                            </div>
+                            <div class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center" id="kpiNetIconBox">
+                                <i data-lucide="wallet" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-white dark:bg-navy-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="font-bold text-slate-900 dark:text-white">Bajeti dhidi ya Matumizi Halisi</h3>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Ulinganisho kwa kila mpango (TZS)</p>
+                                </div>
+                            </div>
+                            <div class="relative h-64 sm:h-72 w-full">
+                                <canvas id="budgetVsSpentChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                            <div class="mb-4">
+                                <h3 class="font-bold text-slate-900 dark:text-white">Mgawanyo wa Matumizi</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Kwa kategoria za gharama</p>
+                            </div>
+                            <div class="relative h-64 sm:h-72 w-full flex items-center justify-center">
+                                <canvas id="categoryDoughnutChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. PLANS & TASKS VIEW -->
+                <section id="view-plans" class="view-section hidden space-y-6 fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex flex-wrap gap-2" id="planFilterPills">
+                            <button data-status="all" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white shadow-sm">Yote</button>
+                            <button data-status="haijaanza" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition bg-white dark:bg-navy-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Haijaanza</button>
+                            <button data-status="inaendelea" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition bg-white dark:bg-navy-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Inaendelea</button>
+                            <button data-status="imekamilika" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition bg-white dark:bg-navy-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Imekamilika</button>
+                        </div>
+                        <button onclick="openPlanModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i> Ongeza Mpango Mpya
+                        </button>
+                    </div>
+                    <div id="plansGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+                </section>
+
+                <!-- 4. INCOME & EXPENSES (MAPATO & MATUMIZI) -->
+                <section id="view-transactions" class="view-section hidden space-y-6 fade-in">
+                    <!-- Sub-tabs -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800">
+                            <button onclick="switchTxSubTab('expenses')" id="subtab-expenses" class="px-5 py-2 rounded-lg text-sm font-semibold transition bg-white dark:bg-navy-900 text-slate-900 dark:text-white shadow-sm">
+                                Matumizi (Gharama)
+                            </button>
+                            <button onclick="switchTxSubTab('income')" id="subtab-income" class="px-5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 dark:text-slate-300">
+                                Mapato (Kipato)
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="exportCurrentTxCSV()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold transition">
+                                <i data-lucide="download" class="w-4 h-4"></i> Pakua CSV
+                            </button>
+                            <button onclick="openIncomeModal()" id="btnAddIncome" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Weka Mapato
+                            </button>
+                            <button onclick="openExpenseModal()" id="btnAddExpense" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Ingiza Gharama
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Expenses Panel -->
+                    <div id="panel-expenses" class="space-y-4">
+                        <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-3">
+                            <div class="relative flex-1">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="expenseSearch" placeholder="Tafuta matumizi au maelezo..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <select id="expensePlanFilter" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="all">Mipango Yote</option>
+                            </select>
+                            <select id="expenseMonthFilter" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="all">Miezi Yote</option>
+                            </select>
+                        </div>
+
+                        <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+                            <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Orodha ya Matumizi</span>
+                                <span class="text-sm font-bold text-slate-900 dark:text-white" id="filteredExpensesTotal">Jumla: TZS 0</span>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase bg-slate-50/60 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+                                            <th class="px-5 py-3.5">Tarehe</th>
+                                            <th class="px-5 py-3.5">Maelezo</th>
+                                            <th class="px-5 py-3.5">Mpango</th>
+                                            <th class="px-5 py-3.5">Kategoria</th>
+                                            <th class="px-5 py-3.5 text-right">Kiasi (TZS)</th>
+                                            <th class="px-5 py-3.5 text-right">Vitendo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="expensesTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Income Panel -->
+                    <div id="panel-income" class="hidden space-y-4">
+                        <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-3">
+                            <div class="relative flex-1">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="incomeSearch" placeholder="Tafuta chanzo cha mapato..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <select id="incomeSourceFilter" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="all">Vyanzo Vyote</option>
+                                <option value="Mshahara">Mshahara</option>
+                                <option value="Biashara">Biashara</option>
+                                <option value="Kazi za Ziada">Kazi za Ziada</option>
+                                <option value="Gawio / Riba">Gawio / Riba</option>
+                                <option value="Mengineyo">Mengineyo</option>
+                            </select>
+                        </div>
+
+                        <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+                            <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Orodha ya Mapato</span>
+                                <span class="text-sm font-bold text-blue-600 dark:text-blue-400" id="filteredIncomeTotal">Jumla: TZS 0</span>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase bg-slate-50/60 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+                                            <th class="px-5 py-3.5">Tarehe</th>
+                                            <th class="px-5 py-3.5">Maelezo</th>
+                                            <th class="px-5 py-3.5">Chanzo</th>
+                                            <th class="px-5 py-3.5 text-right">Kiasi (TZS)</th>
+                                            <th class="px-5 py-3.5 text-right">Vitendo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="incomeTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. CALENDAR (KALENDA & RATIBA) -->
+                <section id="view-calendar" class="view-section hidden space-y-6 fade-in">
+                    <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between mb-5">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-white" id="calendarMonthLabel">Desemba 2026</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Tarehe za mwisho za mipango na malengo ya akiba</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="changeCalendarMonth(-1)" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="goToTodayCalendar()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">Leo</button>
+                                <button onclick="changeCalendarMonth(1)" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center text-xs font-semibold text-slate-400 uppercase mb-2">
+                            <div>Jpi</div><div>Jtt</div><div>Jnn</div><div>Alh</div><div>Iju</div><div>Jms</div><div>Jpl</div>
+                        </div>
+                        <div id="calendarGrid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
+                    </div>
+
+                    <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                        <h3 class="font-bold text-slate-900 dark:text-white mb-4">Matukio & Deadlines Zijazo</h3>
+                        <div id="calendarUpcomingList" class="space-y-3"></div>
+                    </div>
+                </section>
+
+                <!-- 6. SAVINGS VIEW -->
+                <section id="view-savings" class="view-section hidden space-y-6 fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Mifuko na Malengo ya Akiba</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Kusanya pesa taratibu kuelekea mipango yako mikubwa.</p>
+                        </div>
+                        <button onclick="openSavingModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i> Lengo Jipya la Akiba
+                        </button>
+                    </div>
+                    <div id="savingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+                </section>
+
+                <!-- 7. NOTES & SETTINGS VIEW -->
+                <section id="view-settings" class="view-section hidden space-y-8 fade-in">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Kumbukumbu na Mawazo</h3>
+                                <p class="text-sm text-slate-500 dark:text-slate-400">Hifadhi nukuu, mawazo ya miradi, au vikumbusho muhimu.</p>
+                            </div>
+                            <button onclick="openNoteModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Ongeza Kumbukumbu
+                            </button>
+                        </div>
+                        <div id="notesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    </div>
+
+                    <div class="bg-white dark:bg-navy-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm max-w-2xl">
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Mipangilio ya Akaunti</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">Taarifa zote zinahifadhiwa moja kwa moja kwenye kifaa chako (LocalStorage).</p>
+                        <form id="settingsForm" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Jina Lako</label>
+                                <input type="text" id="settingUserName" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Sarafu</label>
+                                    <input type="text" value="TZS (Shilingi ya Tanzania)" disabled class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-500 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Hali ya Hifadhi</label>
+                                    <div class="w-full px-4 py-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-sm font-medium flex items-center gap-2">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4"></i> Imehifadhiwa (LocalStorage)
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="pt-2 flex flex-wrap gap-3">
+                                <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                                    Hifadhi Mipangilio
+                                </button>
+                                <button type="button" onclick="confirmResetData()" class="px-5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 text-sm font-semibold transition">
+                                    Rejesha Data za Mfano
+                                </button>
+                                <button type="button" onclick="confirmClearAllData()" class="px-5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-sm font-semibold transition">
+                                    Futa Data Zote
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Mobile Fixed Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white dark:bg-navy-900 border-t border-slate-200 dark:border-slate-800 z-30 flex justify-around items-center py-2 px-1 shadow-lg">
+        <button data-tab="home" class="mobile-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-slate-500 dark:text-slate-400">
+            <i data-lucide="home" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold">Nyumbani</span>
+        </button>
+        <button data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-slate-500 dark:text-slate-400">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold">Muhtasari</span>
+        </button>
+        <button data-tab="plans" class="mobile-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-slate-500 dark:text-slate-400">
+            <i data-lucide="target" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold">Mipango</span>
+        </button>
+        <button data-tab="transactions" class="mobile-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-slate-500 dark:text-slate-400">
+            <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold">Pesa</span>
+        </button>
+        <button data-tab="calendar" class="mobile-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-slate-500 dark:text-slate-400">
+            <i data-lucide="calendar-days" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold">Kalenda</span>
+        </button>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-navy-900 dark:bg-indigo-600 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-medium border border-slate-700/50">
+            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 dark:text-white"></i>
+            <span id="toastMessage">Imekamilika!</span>
+        </div>
+    </div>
+
+    <!-- Reusable Modal Overlay -->
+    <div id="modalOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4 overflow-y-auto">
+        <div id="modalContent" class="bg-white dark:bg-navy-900 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden my-auto border border-slate-200 dark:border-slate-800 fade-in"></div>
+    </div>
+
+    <script>
+        // --- INITIAL SAMPLE DATA (Swahili & TZS) ---
+        const STORAGE_KEY = 'mpango_bajeti_data_v2';
+        const THEME_KEY = 'mpango_bajeti_theme';
+
+        const defaultData = {
+            user: { name: 'Juma Mwamba' },
+            incomes: [
+                { id: 'inc-1', title: 'Mshahara wa Desemba', source: 'Mshahara', amount: 1800000, date: '2026-12-01', notes: 'Akaunti ya Benki' },
+                { id: 'inc-2', title: 'Faida ya Mauzo Mtandaoni', source: 'Biashara', amount: 450000, date: '2026-12-10', notes: 'Mauzo ya wiki mbili' },
+                { id: 'inc-3', title: 'Ushauri wa Kiuhandisi', source: 'Kazi za Ziada', amount: 250000, date: '2026-12-14', notes: 'Mradi mdogo' }
+            ],
+            plans: [
+                {
+                    id: 'plan-1',
+                    title: 'Kuanzisha Duka Mtandaoni',
+                    category: 'Biashara',
+                    description: 'Kufungua duka la mtandaoni la vifaa vya simu na kompyuta Dar es Salaam.',
+                    allocatedBudget: 1200000,
+                    status: 'inaendelea',
+                    deadline: '2026-12-28',
+                    tasks: [
+                        { id: 't1', title: 'Kusajili jina la biashara (BRELA)', done: true },
+                        { id: 't2', title: 'Kununua domain na hosting', done: true },
+                        { id: 't3', title: 'Kuchukua mzigo wa kwanza Kariakoo', done: false },
+                        { id: 't4', title: 'Kufanya matangazo Instagram & TikTok', done: false }
+                    ]
+                },
+                {
+                    id: 'plan-2',
+                    title: 'Ukarabati wa Nyumba',
+                    category: 'Binafsi',
+                    description: 'Kupaka rangi mpya sebuleni na kutengeneza mfumo wa maji jikoni.',
+                    allocatedBudget: 300000,
+                    status: 'inaendelea',
+                    deadline: '2026-12-22',
+                    tasks: [
+                        { id: 't5', title: 'Kununua rangi na brashi', done: true },
+                        { id: 't6', title: 'Kumlipa fundi rangi', done: false },
+                        { id: 't7', title: 'Kununua sinki jipya la jikoni', done: false }
+                    ]
+                },
+                {
+                    id: 'plan-3',
+                    title: 'Safari ya Kikazi Arusha',
+                    category: 'Safari',
+                    description: 'Kuhudhuria mkutano wa wafanyabiashara wadogo mkoani Arusha.',
+                    allocatedBudget: 450000,
+                    status: 'haijaanza',
+                    deadline: '2027-01-15',
+                    tasks: [
+                        { id: 't8', title: 'Kukata tiketi ya basi / ndege', done: false },
+                        { id: 't9', title: 'Kuhifadhi chumba cha hoteli', done: false }
+                    ]
+                },
+                {
+                    id: 'plan-4',
+                    title: 'Kozi ya Ubunifu wa Wavuti',
+                    category: 'Elimu',
+                    description: 'Kumaliza mafunzo ya UI/UX na JavaScript ili kuboresha ujuzi.',
+                    allocatedBudget: 300000,
+                    status: 'imekamilika',
+                    deadline: '2026-12-10',
+                    tasks: [
+                        { id: 't10', title: 'Kulipia ada ya kozi', done: true },
+                        { id: 't11', title: 'Kukamilisha mradi wa mwisho', done: true }
+                    ]
+                }
+            ],
+            expenses: [
+                { id: 'exp-1', planId: 'plan-1', title: 'Usajili wa Jina la Biashara', category: 'Biashara', amount: 85000, date: '2026-12-02', notes: 'BRELA online' },
+                { id: 'exp-2', planId: 'plan-1', title: 'Malipo ya Domain na Hosting', category: 'Teknolojia', amount: 180000, date: '2026-12-05', notes: 'Kwa mwaka mmoja' },
+                { id: 'exp-3', planId: 'plan-2', title: 'Rangi lita 20 na vifaa', category: 'Nyumbani', amount: 265000, date: '2026-12-08', notes: 'Zaidi ya 80% ya bajeti!' },
+                { id: 'exp-4', planId: 'plan-4', title: 'Ada ya Kozi ya Mtandaoni', category: 'Elimu', amount: 300000, date: '2026-11-20', notes: 'Imelipwa yote' },
+                { id: 'exp-5', planId: null, title: 'Bili ya Umeme (LUKU)', category: 'Nyumbani', amount: 50000, date: '2026-12-12', notes: 'Matumizi ya mwezi' },
+                { id: 'exp-6', planId: null, title: 'Bando la Intaneti', category: 'Teknolojia', amount: 35000, date: '2026-12-15', notes: 'Kifurushi cha mwezi' }
+            ],
+            savings: [
+                { id: 'sav-1', title: 'Mfuko wa Dharura', targetAmount: 1500000, currentAmount: 650000, deadline: '2027-06-30' },
+                { id: 'sav-2', title: 'Kununua Laptop Mpya', targetAmount: 1800000, currentAmount: 900000, deadline: '2027-04-30' },
+                { id: 'sav-3', title: 'Mtaji wa Ziada', targetAmount: 1000000, currentAmount: 250000, deadline: '2027-08-15' }
+            ],
+            notes: [
+                { id: 'note-1', title: 'Wazo la Matangazo', planId: 'plan-1', content: 'Kutengeneza video fupi za sekunde 30 zinazoonyesha ubora wa vifaa vya simu kabla ya kuzindua duka.', updatedAt: '2026-12-14' },
+                { id: 'note-2', title: 'Namba ya Fundi Rangi', planId: 'plan-2', content: 'Fundi Salum: 0712 345 678 — Alisema anaweza kuanza kazi Jumamosi ijayo.', updatedAt: '2026-12-16' }
+            ]
+        };
+
+        // --- STATE ---
+        let state = loadState();
+        let activeTab = 'home';
+        let activeTxSubTab = 'expenses';
+        let planStatusFilter = 'all';
+        let budgetChartInstance = null;
+        let categoryChartInstance = null;
+        let calYear = 2026;
+        let calMonth = 11; // December (0-indexed)
+
+        const swahiliMonths = ['Januari', 'Februari', 'Machi', 'Aprili', 'Mei', 'Juni', 'Julai', 'Agosti', 'Septemba', 'Oktoba', 'Novemba', 'Desemba'];
+        const swahiliDays = ['Jumapili', 'Jumatatu', 'Jumanne', 'Jumatano', 'Alhamisi', 'Ijumaa', 'Jumamosi'];
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(defaultData));
+                const parsed = JSON.parse(raw);
+                if (!parsed.incomes) parsed.incomes = [];
+                return parsed;
+            } catch (e) {
+                return JSON.parse(JSON.stringify(defaultData));
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function initTheme() {
+            const saved = localStorage.getItem(THEME_KEY);
+            if (saved === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+            updateThemeLabel();
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            updateThemeLabel();
+            if (activeTab === 'dashboard') renderCharts();
+        }
+
+        function updateThemeLabel() {
+            const label = document.getElementById('sidebarThemeLabel');
+            if (label) {
+                label.textContent = document.documentElement.classList.contains('dark') ? 'Hali ya Mwanga' : 'Hali ya Giza';
+            }
+        }
+
+        function generateId(prefix) {
+            return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+        }
+
+        function formatTZS(amount) {
+            return 'TZS ' + Number(amount || 0).toLocaleString('en-US');
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const d = new Date(dateStr + 'T00:00:00');
+            if (isNaN(d.getTime())) return dateStr;
+            return `${d.getDate()} ${swahiliMonths[d.getMonth()].substring(0, 3)} ${d.getFullYear()}`;
+        }
+
+        function getTodayFormatted() {
+            const d = new Date();
+            return `${swahiliDays[d.getDay()]}, ${d.getDate()} ${swahiliMonths[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function getPlanSpent(planId) {
+            return state.expenses.filter(e => e.planId === planId).reduce((sum, e) => sum + Number(e.amount), 0);
+        }
+
+        function getPlanProgress(plan) {
+            if (!plan.tasks || plan.tasks.length === 0) {
+                if (plan.status === 'imekamilika') return 100;
+                if (plan.status === 'inaendelea') return 50;
+                return 0;
+            }
+            return Math.round((plan.tasks.filter(t => t.done).length / plan.tasks.length) * 100);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2600);
+        }
+
+        // --- NAVIGATION ---
+        const pageTitles = {
+            home: 'Nyumbani',
+            dashboard: 'Muhtasari (Dashboard)',
+            plans: 'Mipango na Malengo',
+            transactions: 'Mapato & Matumizi',
+            calendar: 'Kalenda & Ratiba',
+            savings: 'Akiba / Mifuko Maalum',
+            settings: 'Kumbukumbu & Mipangilio'
+        };
+
+        function switchTab(tab) {
+            activeTab = tab;
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            const activeView = document.getElementById(`view-${tab}`);
+            if (activeView) activeView.classList.remove('hidden');
+
+            document.getElementById('pageTitle').textContent = pageTitles[tab] || 'MpangoBajeti';
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('tab-active-desktop');
+                if (btn.dataset.tab === tab) btn.classList.add('tab-active-desktop');
+            });
+
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                btn.classList.remove('text-indigo-600', 'dark:text-indigo-400');
+                btn.classList.add('text-slate-500', 'dark:text-slate-400');
+                if (btn.dataset.tab === tab) {
+                    btn.classList.add('text-indigo-600', 'dark:text-indigo-400');
+                    btn.classList.remove('text-slate-500', 'dark:text-slate-400');
+                }
+            });
+
+            renderAll();
+        }
+
+        function switchTxSubTab(sub) {
+            activeTxSubTab = sub;
+            const expPanel = document.getElementById('panel-expenses');
+            const incPanel = document.getElementById('panel-income');
+            const expTab = document.getElementById('subtab-expenses');
+            const incTab = document.getElementById('subtab-income');
+            const btnExp = document.getElementById('btnAddExpense');
+            const btnInc = document.getElementById('btnAddIncome');
+
+            if (sub === 'expenses') {
+                expPanel.classList.remove('hidden');
+                incPanel.classList.add('hidden');
+                expTab.className = 'px-5 py-2 rounded-lg text-sm font-semibold transition bg-white dark:bg-navy-900 text-slate-900 dark:text-white shadow-sm';
+                incTab.className = 'px-5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 dark:text-slate-300';
+                btnExp.classList.remove('hidden');
+                btnInc.classList.add('hidden');
+            } else {
+                expPanel.classList.add('hidden');
+                incPanel.classList.remove('hidden');
+                incTab.className = 'px-5 py-2 rounded-lg text-sm font-semibold transition bg-white dark:bg-navy-900 text-slate-900 dark:text-white shadow-sm';
+                expTab.className = 'px-5 py-2 rounded-lg text-sm font-semibold transition text-slate-600 dark:text-slate-300';
+                btnInc.classList.remove('hidden');
+                btnExp.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        // --- RENDER ALL ---
+        function renderAll() {
+            const userName = state.user?.name || 'Mtumiaji';
+            const firstName = userName.split(' ')[0];
+            document.getElementById('sidebarUserName').textContent = userName;
+            document.getElementById('homeUserName').textContent = firstName;
+            const initials = userName.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'MB';
+            document.getElementById('sidebarAvatar').textContent = initials;
+
+            const todayText = getTodayFormatted();
+            document.getElementById('headerDateLabel').textContent = todayText;
+            document.getElementById('homeDateBadge').textContent = todayText;
+
+            renderHome();
+            renderDashboard();
+            renderPlans();
+            renderExpenses();
+            renderIncome();
+            renderCalendar();
+            renderSavings();
+            renderNotesAndSettings();
+            lucide.createIcons();
+        }
+
+        function renderHome() {
+            const totalIncome = state.incomes.reduce((s, i) => s + Number(i.amount), 0);
+            const totalSpent = state.expenses.reduce((s, e) => s + Number(e.amount), 0);
+            const netBalance = totalIncome - totalSpent;
+
+            document.getElementById('homeNetBalance').textContent = formatTZS(netBalance);
+            document.getElementById('homeTotalIncome').textContent = formatTZS(totalIncome);
+            document.getElementById('homeTotalSpent').textContent = formatTZS(totalSpent);
+
+            // Smart Alerts (>80% budget or deadline within 14 days)
+            const alerts = [];
+            const now = new Date();
+            state.plans.forEach(p => {
+                if (p.status === 'imekamilika') return;
+                const spent = getPlanSpent(p.id);
+                const pct = p.allocatedBudget > 0 ? Math.round((spent / p.allocatedBudget) * 100) : 0;
+                if (pct >= 100) {
+                    alerts.push({ type: 'danger', text: `Tahadhari: Mpango "${p.title}" umevuka bajeti (${pct}% imetumika).` });
+                } else if (pct >= 80) {
+                    alerts.push({ type: 'warning', text: `Kikumbusho: Mpango "${p.title}" umefikia ${pct}% ya bajeti yake.` });
+                }
+                if (p.deadline) {
+                    const diffDays = Math.ceil((new Date(p.deadline + 'T00:00:00') - now) / (1000 * 60 * 60 * 24));
+                    if (diffDays >= 0 && diffDays <= 14) {
+                        alerts.push({ type: 'info', text: `Tarehe ya mwisho inakaribia: "${p.title}" (siku ${diffDays} zimebaki).` });
+                    }
+                }
+            });
+
+            const alertsEl = document.getElementById('homeAlertsContainer');
+            if (alerts.length === 0) {
+                alertsEl.innerHTML = '';
+            } else {
+                alertsEl.innerHTML = alerts.slice(0, 3).map(a => {
+                    const style = a.type === 'danger'
+                        ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300'
+                        : a.type === 'warning'
+                        ? 'bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300'
+                        : 'bg-indigo-50 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300';
+                    const icon = a.type === 'info' ? 'clock' : 'alert-triangle';
+                    return `
+                        <div class="flex items-center gap-3 px-4 py-3 rounded-xl border text-xs sm:text-sm font-medium ${style}">
+                            <i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i>
+                            <span>${a.text}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Priority Plans Preview
+            const priorityEl = document.getElementById('homePriorityPlans');
+            const activePlans = [...state.plans].filter(p => p.status !== 'imekamilika').sort((a, b) => new Date(a.deadline) - new Date(b.deadline)).slice(0, 4);
+            if (activePlans.length === 0) {
+                priorityEl.innerHTML = `<p class="text-sm text-slate-400 col-span-full py-6 text-center">Hakuna mipango ya kipaumbele kwa sasa.</p>`;
+            } else {
+                priorityEl.innerHTML = activePlans.map(p => {
+                    const progress = getPlanProgress(p);
+                    const spent = getPlanSpent(p.id);
+                    const pctBudget = p.allocatedBudget > 0 ? Math.round((spent / p.allocatedBudget) * 100) : 0;
+                    return `
+                        <div onclick="openPlanDetailsModal('${p.id}')" class="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-indigo-300 dark:hover:border-indigo-500 transition cursor-pointer">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">${p.category}</span>
+                                <span class="text-[11px] font-medium ${pctBudget >= 80 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'}">${formatDate(p.deadline)}</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-slate-900 dark:text-white truncate mb-2">${p.title}</h4>
+                            <div class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                                <span>Hatua: ${progress}%</span>
+                                <span>Bajeti: ${pctBudget}%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full ${pctBudget >= 100 ? 'bg-rose-500' : 'bg-indigo-600'}" style="width: ${progress}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Savings preview
+            const savEl = document.getElementById('homeSavingsPreview');
+            if (state.savings.length === 0) {
+                savEl.innerHTML = `<p class="text-sm text-slate-400 py-4 text-center">Hujaweka malengo ya akiba bado.</p>`;
+            } else {
+                savEl.innerHTML = state.savings.slice(0, 3).map(s => {
+                    const pct = Math.min(100, Math.round((s.currentAmount / s.targetAmount) * 100));
+                    return `
+                        <div>
+                            <div class="flex justify-between items-center text-sm mb-1">
+                                <span class="font-semibold text-slate-800 dark:text-slate-200 truncate">${s.title}</span>
+                                <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">${pct}%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-1">
+                                <div class="h-full bg-emerald-500 rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">${formatTZS(s.currentAmount)} / ${formatTZS(s.targetAmount)}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderDashboard() {
+            const totalIncome = state.incomes.reduce((s, i) => s + Number(i.amount), 0);
+            const totalBudget = state.plans.reduce((s, p) => s + Number(p.allocatedBudget), 0);
+            const totalSpent = state.expenses.reduce((s, e) => s + Number(e.amount), 0);
+            const netBalance = totalIncome - totalSpent;
+            const spentPct = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
+
+            document.getElementById('kpiTotalIncome').textContent = formatTZS(totalIncome);
+            document.getElementById('kpiIncomeCount').textContent = `Vyanzo ${state.incomes.length} vya mapato`;
+            document.getElementById('kpiTotalBudget').textContent = formatTZS(totalBudget);
+            document.getElementById('kpiTotalPlansSub').textContent = `Kwa mipango ${state.plans.length}`;
+            document.getElementById('kpiTotalSpent').textContent = formatTZS(totalSpent);
+
+            const spentPctEl = document.getElementById('kpiSpentPercent');
+            spentPctEl.textContent = `${spentPct}% ya bajeti`;
+            spentPctEl.className = `text-xs mt-1 font-medium ${spentPct > 100 ? 'text-rose-600' : spentPct >= 80 ? 'text-amber-600' : 'text-slate-500 dark:text-slate-400'}`;
+
+            const netEl = document.getElementById('kpiNetBalance');
+            netEl.textContent = formatTZS(netBalance);
+            netEl.className = `text-xl sm:text-2xl font-extrabold mt-2 ${netBalance < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`;
+
+            if (activeTab === 'dashboard') {
+                renderCharts();
+            }
+        }
+
+        function renderCharts() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#94a3b8' : '#475569';
+            const gridColor = isDark ? '#1e293b' : '#f1f5f9';
+
+            const ctxBar = document.getElementById('budgetVsSpentChart');
+            if (ctxBar) {
+                const labels = state.plans.map(p => p.title.length > 15 ? p.title.substring(0, 15) + '...' : p.title);
+                const budgets = state.plans.map(p => p.allocatedBudget);
+                const spents = state.plans.map(p => getPlanSpent(p.id));
+
+                if (budgetChartInstance) budgetChartInstance.destroy();
+                budgetChartInstance = new Chart(ctxBar, {
+                    type: 'bar',
+                    data: {
+                        labels: labels.length ? labels : ['Hakuna Data'],
+                        datasets: [
+                            { label: 'Bajeti (TZS)', data: budgets.length ? budgets : [0], backgroundColor: '#6366f1', borderRadius: 6, barPercentage: 0.7 },
+                            { label: 'Matumizi (TZS)', data: spents.length ? spents : [0], backgroundColor: '#f59e0b', borderRadius: 6, barPercentage: 0.7 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'top', labels: { color: textColor, usePointStyle: true, boxWidth: 8, font: { family: 'Inter', size: 12 } } },
+                            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatTZS(ctx.parsed.y)}` } }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, callback: v => v >= 1000 ? (v / 1000) + 'k' : v } },
+                            x: { grid: { display: false }, ticks: { color: textColor } }
+                        }
+                    }
+                });
+            }
+
+            const ctxDoughnut = document.getElementById('categoryDoughnutChart');
+            if (ctxDoughnut) {
+                const catMap = {};
+                state.expenses.forEach(e => { catMap[e.category] = (catMap[e.category] || 0) + Number(e.amount); });
+                const catLabels = Object.keys(catMap);
+                const catValues = Object.values(catMap);
+
+                if (categoryChartInstance) categoryChartInstance.destroy();
+                categoryChartInstance = new Chart(ctxDoughnut, {
+                    type: 'doughnut',
+                    data: {
+                        labels: catLabels.length ? catLabels : ['Hakuna Matumizi'],
+                        datasets: [{
+                            data: catValues.length ? catValues : [1],
+                            backgroundColor: catValues.length ? ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#8b5cf6'] : [isDark ? '#1e293b' : '#e2e8f0'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '66%',
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: textColor, usePointStyle: true, boxWidth: 8, padding: 12, font: { family: 'Inter', size: 11 } } },
+                            tooltip: { callbacks: { label: ctx => catValues.length ? `${ctx.label}: ${formatTZS(ctx.parsed)}` : 'Hakuna matumizi' } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'imekamilika') return '<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">Imekamilika</span>';
+            if (status === 'inaendelea') return '<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-400">Inaendelea</span>';
+            return '<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Haijaanza</span>';
+        }
+
+        function renderPlans() {
+            const grid = document.getElementById('plansGrid');
+            const filtered = state.plans.filter(p => planStatusFilter === 'all' || p.status === planStatusFilter);
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white dark:bg-navy-900 rounded-2xl p-10 text-center border border-dashed border-slate-300 dark:border-slate-700 text-slate-500">Hakuna mipango katika kundi hili.</div>`;
+                return;
+            }
+            grid.innerHTML = filtered.map(p => {
+                const progress = getPlanProgress(p);
+                const spent = getPlanSpent(p.id);
+                const pctBudget = p.allocatedBudget > 0 ? Math.round((spent / p.allocatedBudget) * 100) : 0;
+                const taskDone = (p.tasks || []).filter(t => t.done).length;
+                const taskTotal = (p.tasks || []).length;
+                return `
+                    <div onclick="openPlanDetailsModal('${p.id}')" class="bg-white dark:bg-navy-900 rounded-2xl p-5 border ${pctBudget >= 80 ? 'border-amber-300 dark:border-amber-700' : 'border-slate-200/80 dark:border-slate-800'} shadow-sm hover:shadow-md hover:border-indigo-400 transition cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/15 px-2.5 py-1 rounded-lg">${p.category}</span>
+                                ${getStatusBadge(p.status)}
+                            </div>
+                            <h3 class="font-bold text-slate-900 dark:text-white text-base mb-1">${p.title}</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-4">${p.description || 'Hakuna maelezo ya ziada.'}</p>
+                            <div class="mb-4">
+                                <div class="flex justify-between text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                                    <span>Maendeleo (${taskDone}/${taskTotal} hatua)</span>
+                                    <span class="font-bold text-slate-900 dark:text-white">${progress}%</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full ${progress === 100 ? 'bg-emerald-500' : 'bg-indigo-600'}" style="width: ${progress}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pt-3.5 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-slate-500 dark:text-slate-400">Bajeti: <strong class="text-slate-800 dark:text-white">${formatTZS(p.allocatedBudget)}</strong></span>
+                                <span class="${pctBudget >= 80 ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-slate-600 dark:text-slate-300'}">${pctBudget}% imetumika</span>
+                            </div>
+                            <div class="flex justify-between items-center text-[11px] text-slate-400">
+                                <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${formatDate(p.deadline)}</span>
+                                ${pctBudget >= 80 ? '<span class="text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> Bajeti Inakaribia!</span>' : '<span class="text-indigo-600 dark:text-indigo-400 font-semibold">Fungua &rarr;</span>'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderExpenses() {
+            const planFilter = document.getElementById('expensePlanFilter');
+            const currentPlanVal = planFilter.value || 'all';
+            planFilter.innerHTML = `<option value="all">Mipango Yote</option><option value="none">Matumizi ya Kawaida</option>` +
+                state.plans.map(p => `<option value="${p.id}">${p.title}</option>`).join('');
+            planFilter.value = currentPlanVal;
+
+            const monthFilter = document.getElementById('expenseMonthFilter');
+            const currentMonthVal = monthFilter.value || 'all';
+            const months = [...new Set(state.expenses.map(e => (e.date || '').substring(0, 7)).filter(Boolean))].sort().reverse();
+            monthFilter.innerHTML = `<option value="all">Miezi Yote</option>` + months.map(m => `<option value="${m}">${m}</option>`).join('');
+            monthFilter.value = currentMonthVal;
+
+            const query = (document.getElementById('expenseSearch').value || '').toLowerCase();
+            const filtered = state.expenses.filter(e => {
+                const matchQuery = !query || e.title.toLowerCase().includes(query) || (e.notes || '').toLowerCase().includes(query) || e.category.toLowerCase().includes(query);
+                const matchPlan = currentPlanVal === 'all' || (currentPlanVal === 'none' ? !e.planId : e.planId === currentPlanVal);
+                const matchMonth = currentMonthVal === 'all' || (e.date || '').startsWith(currentMonthVal);
+                return matchQuery && matchPlan && matchMonth;
+            }).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            const total = filtered.reduce((s, e) => s + Number(e.amount), 0);
+            document.getElementById('filteredExpensesTotal').textContent = `Jumla: ${formatTZS(total)}`;
+
+            const tbody = document.getElementById('expensesTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-10 text-center text-slate-400">Hakuna matumizi yaliyopatikana.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = filtered.map(e => {
+                const plan = state.plans.find(p => p.id === e.planId);
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                        <td class="px-5 py-3.5 text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatDate(e.date)}</td>
+                        <td class="px-5 py-3.5">
+                            <div class="font-semibold text-slate-900 dark:text-white">${e.title}</div>
+                            ${e.notes ? `<div class="text-xs text-slate-400 truncate max-w-xs">${e.notes}</div>` : ''}
+                        </td>
+                        <td class="px-5 py-3.5 whitespace-nowrap">
+                            ${plan ? `<span class="text-xs font-medium text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/15 px-2.5 py-1 rounded-lg">${plan.title}</span>` : `<span class="text-xs text-slate-500">Kawaida</span>`}
+                        </td>
+                        <td class="px-5 py-3.5 whitespace-nowrap">
+                            <span class="text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">${e.category}</span>
+                        </td>
+                        <td class="px-5 py-3.5 text-right font-bold text-slate-900 dark:text-white whitespace-nowrap">${formatTZS(e.amount)}</td>
+                        <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                            <button onclick="openExpenseModal('${e.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                            <button onclick="deleteExpense('${e.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderIncome() {
+            const query = (document.getElementById('incomeSearch').value || '').toLowerCase();
+            const sourceVal = document.getElementById('incomeSourceFilter').value || 'all';
+            const filtered = state.incomes.filter(i => {
+                const matchQuery = !query || i.title.toLowerCase().includes(query) || (i.notes || '').toLowerCase().includes(query);
+                const matchSource = sourceVal === 'all' || i.source === sourceVal;
+                return matchQuery && matchSource;
+            }).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            const total = filtered.reduce((s, i) => s + Number(i.amount), 0);
+            document.getElementById('filteredIncomeTotal').textContent = `Jumla: ${formatTZS(total)}`;
+
+            const tbody = document.getElementById('incomeTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-10 text-center text-slate-400">Hakuna mapato yaliyorekodiwa bado.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = filtered.map(i => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                    <td class="px-5 py-3.5 text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatDate(i.date)}</td>
+                    <td class="px-5 py-3.5">
+                        <div class="font-semibold text-slate-900 dark:text-white">${i.title}</div>
+                        ${i.notes ? `<div class="text-xs text-slate-400">${i.notes}</div>` : ''}
+                    </td>
+                    <td class="px-5 py-3.5 whitespace-nowrap">
+                        <span class="text-xs font-medium text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/15 px-2.5 py-1 rounded-lg">${i.source}</span>
+                    </td>
+                    <td class="px-5 py-3.5 text-right font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">+ ${formatTZS(i.amount)}</td>
+                    <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                        <button onclick="openIncomeModal('${i.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                        <button onclick="deleteIncome('${i.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderCalendar() {
+            document.getElementById('calendarMonthLabel').textContent = `${swahiliMonths[calMonth]} ${calYear}`;
+            const grid = document.getElementById('calendarGrid');
+            const firstDay = new Date(calYear, calMonth, 1).getDay();
+            const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+            const todayStr = new Date().toISOString().split('T')[0];
+
+            const eventsByDate = {};
+            state.plans.forEach(p => {
+                if (p.deadline) {
+                    eventsByDate[p.deadline] = eventsByDate[p.deadline] || [];
+                    eventsByDate[p.deadline].push({ title: p.title, type: 'plan', id: p.id });
+                }
+            });
+            state.savings.forEach(s => {
+                if (s.deadline) {
+                    eventsByDate[s.deadline] = eventsByDate[s.deadline] || [];
+                    eventsByDate[s.deadline].push({ title: 'Akiba: ' + s.title, type: 'saving', id: s.id });
+                }
+            });
+
+            let html = '';
+            for (let i = 0; i < firstDay; i++) {
+                html += `<div class="h-16 sm:h-20 rounded-xl bg-slate-50/50 dark:bg-slate-800/20"></div>`;
+            }
+            for (let day = 1; day <= daysInMonth; day++) {
+                const mStr = String(calMonth + 1).padStart(2, '0');
+                const dStr = String(day).padStart(2, '0');
+                const fullDate = `${calYear}-${mStr}-${dStr}`;
+                const isToday = fullDate === todayStr;
+                const dayEvents = eventsByDate[fullDate] || [];
+
+                html += `
+                    <div class="h-16 sm:h-20 p-1.5 sm:p-2 rounded-xl border ${isToday ? 'border-indigo-500 bg-indigo-50/60 dark:bg-indigo-500/15' : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-navy-900'} flex flex-col overflow-hidden">
+                        <span class="text-xs font-bold ${isToday ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-700 dark:text-slate-300'}">${day}</span>
+                        <div class="mt-1 space-y-0.5 overflow-hidden">
+                            ${dayEvents.slice(0, 2).map(ev => `
+                                <div class="text-[9px] sm:text-[10px] font-semibold px-1 py-0.5 rounded truncate ${ev.type === 'plan' ? 'bg-indigo-100 dark:bg-indigo-500/30 text-indigo-700 dark:text-indigo-200' : 'bg-emerald-100 dark:bg-emerald-500/30 text-emerald-700 dark:text-emerald-200'}">
+                                    ${ev.title}
+                                </div>
+                            `).join('')}
+                            ${dayEvents.length > 2 ? `<div class="text-[9px] text-slate-400">+${dayEvents.length - 2} zaidi</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+            grid.innerHTML = html;
+
+            // Upcoming events list
+            const upcoming = [];
+            state.plans.forEach(p => { if (p.status !== 'imekamilika' && p.deadline) upcoming.push({ date: p.deadline, title: p.title, label: 'Mpango', color: 'indigo', id: p.id }); });
+            state.savings.forEach(s => { if (s.deadline) upcoming.push({ date: s.deadline, title: s.title, label: 'Lengo la Akiba', color: 'emerald', id: s.id }); });
+            upcoming.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            const listEl = document.getElementById('calendarUpcomingList');
+            if (upcoming.length === 0) {
+                listEl.innerHTML = `<p class="text-sm text-slate-400 py-4 text-center">Hakuna tarehe za mwisho zilizopangwa.</p>`;
+            } else {
+                listEl.innerHTML = upcoming.map(u => `
+                    <div class="flex items-center justify-between p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40">
+                        <div class="flex items-center gap-3">
+                            <span class="w-2.5 h-2.5 rounded-full bg-${u.color}-500"></span>
+                            <div>
+                                <p class="font-semibold text-sm text-slate-900 dark:text-white">${u.title}</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">${u.label}</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-300 bg-white dark:bg-navy-900 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700">${formatDate(u.date)}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function changeCalendarMonth(delta) {
+            calMonth += delta;
+            if (calMonth < 0) { calMonth = 11; calYear--; }
+            if (calMonth > 11) { calMonth = 0; calYear++; }
+            renderCalendar();
+        }
+
+        function goToTodayCalendar() {
+            const now = new Date();
+            calYear = now.getFullYear();
+            calMonth = now.getMonth();
+            renderCalendar();
+        }
+
+        function renderSavings() {
+            const grid = document.getElementById('savingsGrid');
+            if (state.savings.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white dark:bg-navy-900 rounded-2xl p-10 text-center border border-dashed border-slate-300 dark:border-slate-700 text-slate-500">Hujaweka malengo ya akiba bado.</div>`;
+                return;
+            }
+            grid.innerHTML = state.savings.map(s => {
+                const remaining = Math.max(0, s.targetAmount - s.currentAmount);
+                const pct = Math.min(100, Math.round((s.currentAmount / s.targetAmount) * 100));
+                const done = s.currentAmount >= s.targetAmount;
+                return `
+                    <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                                    <i data-lucide="piggy-bank" class="w-5 h-5"></i>
+                                </div>
+                                <div class="flex gap-1">
+                                    <button onclick="openSavingModal('${s.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                                    <button onclick="deleteSaving('${s.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                </div>
+                            </div>
+                            <h3 class="font-bold text-slate-900 dark:text-white text-base">${s.title}</h3>
+                            <p class="text-xs text-slate-400 mt-0.5 mb-4">Mwisho: ${formatDate(s.deadline)}</p>
+                            <div class="mb-4">
+                                <div class="flex justify-between text-xs mb-1.5">
+                                    <span class="font-bold text-emerald-600 dark:text-emerald-400">${pct}%</span>
+                                    <span class="text-slate-500 dark:text-slate-400">Lengo: ${formatTZS(s.targetAmount)}</span>
+                                </div>
+                                <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-emerald-500 rounded-full transition-all" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 mb-4">
+                                <div><span class="text-slate-400 block">Uliyonayo</span><span class="font-bold text-slate-900 dark:text-white">${formatTZS(s.currentAmount)}</span></div>
+                                <div><span class="text-slate-400 block">Kilichobaki</span><span class="font-bold ${done ? 'text-emerald-600' : 'text-amber-600'}">${done ? 'Imekamilika!' : formatTZS(remaining)}</span></div>
+                            </div>
+                        </div>
+                        <button onclick="openAddFundsModal('${s.id}')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Weka Akiba
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderNotesAndSettings() {
+            const notesGrid = document.getElementById('notesGrid');
+            if (state.notes.length === 0) {
+                notesGrid.innerHTML = `<div class="col-span-full bg-white dark:bg-navy-900 rounded-2xl p-8 text-center border border-dashed border-slate-300 dark:border-slate-700 text-slate-400 text-sm">Hakuna kumbukumbu bado.</div>`;
+            } else {
+                notesGrid.innerHTML = state.notes.map(n => {
+                    const plan = state.plans.find(p => p.id === n.planId);
+                    return `
+                        <div class="bg-amber-50/80 dark:bg-amber-500/10 rounded-2xl p-5 border border-amber-200/70 dark:border-amber-500/20 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-start justify-between gap-2 mb-2">
+                                    <h4 class="font-bold text-slate-900 dark:text-amber-200 text-sm">${n.title}</h4>
+                                    <div class="flex gap-1 shrink-0">
+                                        <button onclick="openNoteModal('${n.id}')" class="p-1 text-slate-500 hover:text-indigo-600"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                                        <button onclick="deleteNote('${n.id}')" class="p-1 text-slate-500 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-700 dark:text-slate-300 whitespace-pre-line mb-3">${n.content}</p>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-amber-200/50 dark:border-amber-500/20">
+                                <span>${plan ? 'Mpango: ' + plan.title : 'Kawaida'}</span>
+                                <span>${formatDate(n.updatedAt)}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            document.getElementById('settingUserName').value = state.user?.name || '';
+        }
+
+        // --- MODAL HELPERS ---
+        function showModal(html) {
+            const overlay = document.getElementById('modalOverlay');
+            document.getElementById('modalContent').innerHTML = html;
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            lucide.createIcons();
+        }
+        function closeModal() {
+            const overlay = document.getElementById('modalOverlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+        document.getElementById('modalOverlay').addEventListener('click', (e) => {
+            if (e.target.id === 'modalOverlay') closeModal();
+        });
+
+        // --- PLAN MODALS ---
+        function openPlanModal(planId = null) {
+            const plan = planId ? state.plans.find(p => p.id === planId) : null;
+            showModal(`
+                <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">${plan ? 'Hariri Mpango' : 'Ongeza Mpango Mpya'}</h3>
+                    <button onclick="closeModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <form id="planForm" class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Jina la Mpango *</label>
+                        <input type="text" id="pTitle" required value="${plan ? plan.title : ''}" placeholder="Mfano: Kuanzisha Biashara" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Kategoria</label>
+                            <select id="pCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm">
+                                ${['Biashara', 'Binafsi', 'Nyumbani', 'Elimu', 'Safari', 'Teknolojia', 'Afya'].map(c => `<option value="${c}" ${plan && plan.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Hali ya Mpango</label>
+                            <select id="pStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm">
+                                <option value="haijaanza" ${plan && plan.status === 'haijaanza' ? 'selected' : ''}>Haijaanza</option>
+                                <option value="inaendelea" ${(!plan || plan.status === 'inaendelea') ? 'selected' : ''}>Inaendelea</option>
+                                <option value="imekamilika" ${plan && plan.status === 'imekamilika' ? 'selected' : ''}>Imekamilika</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Bajeti (TZS) *</label>
+                            <input type="number" id="pBudget" required min="0" value="${plan ? plan.allocatedBudget : ''}" placeholder="500000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Tarehe ya Mwisho *</label>
+                            <input type="date" id="pDeadline" required value="${plan ? plan.deadline : '2027-01-30'}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Maelezo Mafupi</label>
+                        <textarea id="pDesc" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">${plan ? plan.description || '' : ''}</textarea>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-semibold">Ghairi</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">${plan ? 'Hifadhi' : 'Ongeza Mpango'}</button>
+                    </div>
+                </form>
+            `);
+            document.getElementById('planForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const payload = {
+                    title: document.getElementById('pTitle').value.trim(),
+                    category: document.getElementById('pCategory').value,
+                    status: document.getElementById('pStatus').value,
+                    allocatedBudget: Number(document.getElementById('pBudget').value),
+                    deadline: document.getElementById('pDeadline').value,
+                    description: document.getElementById('pDesc').value.trim()
+                };
+                if (plan) { Object.assign(plan, payload); showToast('Mpango umesasishwa!'); }
+                else { state.plans.unshift({ id: generateId('plan'), ...payload, tasks: [] }); showToast('Mpango mpya umeongezwa!'); }
+                saveState(); closeModal(); renderAll();
+            });
+        }
+
+        function openPlanDetailsModal(planId) {
+            const plan = state.plans.find(p => p.id === planId);
+            if (!plan) return;
+            const spent = getPlanSpent(plan.id);
+            const remaining = plan.allocatedBudget - spent;
+            const progress = getPlanProgress(plan);
+            showModal(`
+                <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/15 px-2 py-0.5 rounded">${plan.category}</span>
+                            ${getStatusBadge(plan.status)}
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">${plan.title}</h3>
+                    </div>
+                    <button onclick="closeModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+                    <p class="text-sm text-slate-600 dark:text-slate-300">${plan.description || 'Hakuna maelezo ya ziada.'}</p>
+                    <div class="grid grid-cols-3 gap-3 bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl text-center">
+                        <div><span class="text-[11px] text-slate-500 block">Bajeti</span><span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">${formatTZS(plan.allocatedBudget)}</span></div>
+                        <div><span class="text-[11px] text-slate-500 block">Imetumika</span><span class="text-xs sm:text-sm font-bold text-amber-600">${formatTZS(spent)}</span></div>
+                        <div><span class="text-[11px] text-slate-500 block">Salio</span><span class="text-xs sm:text-sm font-bold ${remaining < 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatTZS(remaining)}</span></div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-sm text-slate-900 dark:text-white mb-2">Hatua za Utekelezaji (${progress}%)</h4>
+                        <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-3">
+                            <div class="h-full bg-indigo-600 rounded-full" style="width: ${progress}%"></div>
+                        </div>
+                        <div class="space-y-2 mb-3">
+                            ${(plan.tasks || []).map(t => `
+                                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800">
+                                    <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+                                        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${plan.id}', '${t.id}')" class="w-4 h-4 rounded text-indigo-600">
+                                        <span class="text-sm ${t.done ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200'}">${t.title}</span>
+                                    </label>
+                                    <button onclick="deleteTask('${plan.id}', '${t.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+                                </div>
+                            `).join('') || '<p class="text-xs text-slate-400 italic">Bado hujaongeza hatua yoyote.</p>'}
+                        </div>
+                        <form onsubmit="addTask(event, '${plan.id}')" class="flex gap-2">
+                            <input type="text" id="newTaskInput" required placeholder="Andika hatua mpya..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Ongeza</button>
+                        </form>
+                    </div>
+                    <div class="flex justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <button onclick="deletePlan('${plan.id}')" class="px-3.5 py-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-xs font-semibold flex items-center gap-1"><i data-lucide="trash-2" class="w-4 h-4"></i> Futa</button>
+                        <div class="flex gap-2">
+                            <button onclick="openExpenseModal(null, '${plan.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">+ Gharama</button>
+                            <button onclick="openPlanModal('${plan.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold">Hariri</button>
+                        </div>
+                    </div>
+                </div>
+            `);
+        }
+
+        function addTask(e, planId) {
+            e.preventDefault();
+            const title = document.getElementById('newTaskInput').value.trim();
+            const plan = state.plans.find(p => p.id === planId);
+            if (!plan || !title) return;
+            plan.tasks = plan.tasks || [];
+            plan.tasks.push({ id: generateId('task'), title, done: false });
+            saveState(); renderAll(); openPlanDetailsModal(planId);
+        }
+        function toggleTask(planId, taskId) {
+            const plan = state.plans.find(p => p.id === planId);
+            const task = plan?.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            task.done = !task.done;
+            saveState(); renderAll(); openPlanDetailsModal(planId);
+        }
+        function deleteTask(planId, taskId) {
+            const plan = state.plans.find(p => p.id === planId);
+            if (!plan) return;
+            plan.tasks = plan.tasks.filter(t => t.id !== taskId);
+            saveState(); renderAll(); openPlanDetailsModal(planId);
+        }
+        function deletePlan(planId) {
+            state.plans = state.plans.filter(p => p.id !== planId);
+            state.expenses.forEach(e => { if (e.planId === planId) e.planId = null; });
+            saveState(); closeModal(); showToast('Mpango umefutwa.'); renderAll();
+        }
+
+        // --- INCOME & EXPENSE MODALS ---
+        function openIncomeModal(incId = null) {
+            const inc = incId ? state.incomes.find(i => i.id === incId) : null;
+            const today = new Date().toISOString().split('T')[0];
+            showModal(`
+                <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">${inc ? 'Hariri Mapato' : 'Weka Mapato Mapya'}</h3>
+                    <button onclick="closeModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <form id="incomeForm" class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Maelezo *</label>
+                        <input type="text" id="iTitle" required value="${inc ? inc.title : ''}" placeholder="Mfano: Mshahara wa mwezi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Kiasi (TZS) *</label>
+                            <input type="number" id="iAmount" required min="1" value="${inc ? inc.amount : ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Tarehe *</label>
+                            <input type="date" id="iDate" required value="${inc ? inc.date : today}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Chanzo cha Mapato</label>
+                        <select id="iSource" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm">
+                            ${['Mshahara', 'Biashara', 'Kazi za Ziada', 'Gawio / Riba', 'Mengineyo'].map(s => `<option value="${s}" ${inc && inc.source === s ? 'selected' : ''}>${s}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Maelezo ya Ziada</label>
+                        <input type="text" id="iNotes" value="${inc ? inc.notes || '' : ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-semibold">Ghairi</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">Hifadhi Mapato</button>
+                    </div>
+                </form>
+            `);
+            document.getElementById('incomeForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const payload = {
+                    title: document.getElementById('iTitle').value.trim(),
+                    amount: Number(document.getElementById('iAmount').value),
+                    date: document.getElementById('iDate').value,
+                    source: document.getElementById('iSource').value,
+                    notes: document.getElementById('iNotes').value.trim()
+                };
+                if (inc) { Object.assign(inc, payload); showToast('Mapato yamesasishwa!'); }
+                else { state.incomes.unshift({ id: generateId('inc'), ...payload }); showToast('Mapato yamerekodiwa!'); }
+                saveState(); closeModal(); renderAll();
+            });
+        }
+        function deleteIncome(id) {
+            state.incomes = state.incomes.filter(i => i.id !== id);
+            saveState(); showToast('Mapato yamefutwa.'); renderAll();
+        }
+
+        function openExpenseModal(expId = null, preselectedPlanId = null) {
+            const exp = expId ? state.expenses.find(e => e.id === expId) : null;
+            const selectedPlan = exp ? exp.planId : preselectedPlanId;
+            const today = new Date().toISOString().split('T')[0];
+            showModal(`
+                <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">${exp ? 'Hariri Gharama' : 'Ingiza Gharama Mpya'}</h3>
+                    <button onclick="closeModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <form id="expenseForm" class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Maelezo ya Gharama *</label>
+                        <input type="text" id="eTitle" required value="${exp ? exp.title : ''}" placeholder="Mfano: Kununua vifaa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Kiasi (TZS) *</label>
+                            <input type="number" id="eAmount" required min="1" value="${exp ? exp.amount : ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Tarehe *</label>
+                            <input type="date" id="eDate" required value="${exp ? exp.date : today}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Mpango</label>
+                            <select id="ePlanId" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm">
+                                <option value="">Matumizi ya Kawaida</option>
+                                ${state.plans.map(p => `<option value="${p.id}" ${selectedPlan === p.id ? 'selected' : ''}>${p.title}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Kategoria</label>
+                            <select id="eCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm">
+                                ${['Biashara', 'Nyumbani', 'Teknolojia', 'Usafiri', 'Elimu', 'Chakula', 'Afya', 'Mengineyo'].map(c => `<option value="${c}" ${exp && exp.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Maelezo ya Ziada</label>
+                        <input type="text" id="eNotes" value="${exp ? exp.notes || '' : ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-semibold">Ghairi</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Hifadhi</button>
+                    </div>
+                </form>
+            `);
+            document.getElementById('expenseForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const payload = {
+                    title: document.getElementById('eTitle').value.trim(),
+                    amount: Number(document.getElementById('eAmount').value),
+                    date: document.getElementById('eDate').value,
+                    planId: document.getElementById('ePlanId').value || null,
+                    category: document.getElementById('eCategory').value,
+                    notes: document.getElementById('eNotes').value.trim()
+                };
+                if (exp) { Object.assign(exp, payload); showToast('Gharama imesasishwa!'); }
+                else { state.expenses.unshift({ id: generateId('exp'), ...payload }); showToast('Gharama imerekodiwa!'); }
+                saveState(); closeModal(); renderAll();
+            });
+        }
+        function deleteExpense(id) {
+            state.expenses = state.expenses.filter(e => e.id !== id);
+            saveState(); showToast('Gharama imefutwa.'); renderAll();
+        }
+
+        function exportCurrentTxCSV() {
+            if (activeTxSubTab === 'income') {
+                const headers = ['Tarehe', 'Maelezo', 'Chanzo', 'Kiasi (TZS)', 'Maelezo ya Ziada'];
+                const rows = state.incomes.map(i => [i.date, `"${(i.title || '').replace(/"/g, '""')}"`, i.source, i.amount, `"${(i.notes || '').replace(/"/g, '""')}"`].join(','));
+                downloadCSV([headers.join(','), ...rows].join('\n'), 'mpangobajeti-mapato.csv');
+            } else {
+                const headers = ['Tarehe', 'Maelezo', 'Mpango', 'Kategoria', 'Kiasi (TZS)', 'Maelezo ya Ziada'];
+                const rows = state.expenses.map(e => {
+                    const plan = state.plans.find(p => p.id === e.planId);
+                    return [e.date, `"${(e.title || '').replace(/"/g, '""')}"`, `"${plan ? plan.title.replace(/"/g, '""') : 'Kawaida'}"`, e.category, e.amount, `"${(e.notes || '').replace(/"/g, '""')}"`].join(',');
+                });
+                downloadCSV([headers.join(','), ...rows].join('\n'), 'mpangobajeti-matumizi.csv');
+            }
+        }
+        function downloadCSV(content, filename) {
+            const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = filename;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Faili la CSV limepakuliwa!');
+        }
+
+        // --- SAVINGS & NOTES MODALS ---
+        function openSavingModal(savId = null) {
+            const sav = savId ? state.savings.find(s => s.id === savId) : null;
+            showModal(`
+                <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">${sav ? 'Hariri Akiba' : 'Lengo Jipya la Akiba'}</h3>
+                    <button onclick="closeModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <form id="savingForm" class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Jina la Lengo *</label>
+                        <input type="text" id="sTitle" required value="${sav ? sav.title : ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Lengo (TZS) *</label>
+                            <input type="number" id="sTarget" required min="1" value="${sav ? sav.targetAmount : ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Akiba Iliyopo (TZS)</label>
+                            <input type="number" id="sCurrent" required min="0" value="${sav ? sav.currentAmount : '0'}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Tarehe ya Mwisho</label>
+                        <input type="date" id="sDeadline" required value="${sav ? sav.deadline : '2027-06-30'}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-semibold">Ghairi</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Hifadhi</button>
+                    </div>
+                </form>
+            `);
+            document.getElementById('savingForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const payload = {
+                    title: document.getElementById('sTitle').value.trim(),
+                    targetAmount: Number(document.getElementById('sTarget').value),
+                    currentAmount: Number(document.getElementById('sCurrent').value),
+                    deadline: document.getElementById('sDeadline').value
+                };
+                if (sav) { Object.assign(sav, payload); showToast('Akiba imesasishwa!'); }
+                else { state.savings.push({ id: generateId('sav'), ...payload }); showToast('Lengo la akiba limeongezwa!'); }
+                saveState(); closeModal(); renderAll();
+            });
+        }
+        function openAddFundsModal(savId) {
+            const sav = state.savings.find(s => s.id === savId);
+            if (!sav) return;
+            showModal(`
+                <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Weka Akiba — ${sav.title}</h3>
+                    <button onclick="closeModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <form id="addFundsForm" class="p-6 space-y-4">
+                    <p class="text-sm text-slate-500">Kiasi kilichopo sasa: <strong class="text-slate-900 dark:text-white">${formatTZS(sav.currentAmount)}</strong></p>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Kiasi cha Kuongeza (TZS) *</label>
+                        <input type="number" id="fundAmount" required min="1" placeholder="100000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-semibold">Ghairi</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Ongeza Akiba</button>
+                    </div>
+                </form>
+            `);
+            document.getElementById('addFundsForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                sav.currentAmount += Number(document.getElementById('fundAmount').value);
+                saveState(); closeModal(); showToast('Akiba imeongezwa!'); renderAll();
+            });
+        }
+        function deleteSaving(id) {
+            state.savings = state.savings.filter(s => s.id !== id);
+            saveState(); showToast('Lengo la akiba limefutwa.'); renderAll();
+        }
+
+        function openNoteModal(noteId = null) {
+            const note = noteId ? state.notes.find(n => n.id === noteId) : null;
+            showModal(`
+                <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">${note ? 'Hariri Kumbukumbu' : 'Kumbukumbu Mpya'}</h3>
+                    <button onclick="closeModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <form id="noteForm" class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Kichwa *</label>
+                        <input type="text" id="nTitle" required value="${note ? note.title : ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Unganisha na Mpango</label>
+                        <select id="nPlanId" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm">
+                            <option value="">Kawaida</option>
+                            ${state.plans.map(p => `<option value="${p.id}" ${note && note.planId === p.id ? 'selected' : ''}>${p.title}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Maelezo *</label>
+                        <textarea id="nContent" required rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">${note ? note.content : ''}</textarea>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-semibold">Ghairi</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Hifadhi</button>
+                    </div>
+                </form>
+            `);
+            document.getElementById('noteForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const payload = {
+                    title: document.getElementById('nTitle').value.trim(),
+                    planId: document.getElementById('nPlanId').value || null,
+                    content: document.getElementById('nContent').value.trim(),
+                    updatedAt: new Date().toISOString().split('T')[0]
+                };
+                if (note) { Object.assign(note, payload); showToast('Kumbukumbu imesasishwa!'); }
+                else { state.notes.unshift({ id: generateId('note'), ...payload }); showToast('Kumbukumbu imeongezwa!'); }
+                saveState(); closeModal(); renderAll();
+            });
+        }
+        function deleteNote(id) {
+            state.notes = state.notes.filter(n => n.id !== id);
+            saveState(); showToast('Kumbukumbu imefutwa.'); renderAll();
+        }
+
+        function confirmResetData() {
+            showModal(`
+                <div class="p-6 text-center space-y-4">
+                    <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto"><i data-lucide="rotate-ccw" class="w-6 h-6"></i></div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Rejesha data za mfano?</h3>
+                    <p class="text-sm text-slate-500">Hatua hii itarudisha mipango, mapato, na bajeti za mwanzo za mfano.</p>
+                    <div class="flex justify-center gap-3 pt-2">
+                        <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-semibold">Ghairi</button>
+                        <button onclick="state = JSON.parse(JSON.stringify(defaultData)); saveState(); closeModal(); showToast('Data za mfano zimerejeshwa!'); renderAll();" class="px-5 py-2.5 rounded-xl bg-amber-600 text-white text-sm font-semibold">Ndio, Rejesha</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function confirmClearAllData() {
+            showModal(`
+                <div class="p-6 text-center space-y-4">
+                    <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto"><i data-lucide="trash-2" class="w-6 h-6"></i></div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Futa data zote?</h3>
+                    <p class="text-sm text-slate-500">Mipango, mapato, matumizi, akiba na kumbukumbu zote zitafutwa ili uanze upya.</p>
+                    <div class="flex justify-center gap-3 pt-2">
+                        <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-semibold">Ghairi</button>
+                        <button onclick="state = { user: state.user, incomes: [], plans: [], expenses: [], savings: [], notes: [] }; saveState(); closeModal(); showToast('Data zote zimefutwa.'); renderAll();" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold">Ndio, Futa Zote</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        // --- EVENT LISTENERS ---
+        document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.querySelectorAll('.filter-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                planStatusFilter = btn.dataset.status;
+                document.querySelectorAll('.filter-pill').forEach(b => {
+                    b.className = 'filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition bg-white dark:bg-navy-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+                });
+                btn.className = 'filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white shadow-sm';
+                renderPlans(); lucide.createIcons();
+            });
+        });
+
+        document.getElementById('expenseSearch').addEventListener('input', () => { renderExpenses(); lucide.createIcons(); });
+        document.getElementById('expensePlanFilter').addEventListener('change', () => { renderExpenses(); lucide.createIcons(); });
+        document.getElementById('expenseMonthFilter').addEventListener('change', () => { renderExpenses(); lucide.createIcons(); });
+        document.getElementById('incomeSearch').addEventListener('input', () => { renderIncome(); lucide.createIcons(); });
+        document.getElementById('incomeSourceFilter').addEventListener('change', () => { renderIncome(); lucide.createIcons(); });
+
+        document.getElementById('settingsForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.user.name = document.getElementById('settingUserName').value.trim() || 'Mtumiaji';
+            saveState(); showToast('Mipangilio imehifadhiwa!'); renderAll();
+        });
+
+        // --- INIT ---
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            switchTab('home');
+        });
+    </script>
+</body>
+</html>
